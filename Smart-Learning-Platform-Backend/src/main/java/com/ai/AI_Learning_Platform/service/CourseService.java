@@ -1,6 +1,8 @@
 package com.ai.AI_Learning_Platform.service;
 
 import com.ai.AI_Learning_Platform.model.Course;
+import com.ai.AI_Learning_Platform.model.CourseContent;
+import com.ai.AI_Learning_Platform.repository.CourseContentRepository;
 import com.ai.AI_Learning_Platform.repository.CourseRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -13,10 +15,23 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class CourseService {
     private final CourseRepository courseRepository;
+    private final CourseContentRepository courseContentRepository;
 
     // Create a new course
     public Course createCourse(Course course) {
-        return courseRepository.save(course);
+        // Save the course first
+        Course savedCourse = courseRepository.save(course);
+
+        // If contents exist, associate them with the saved course
+        if (course.getContents() != null) {
+            for (CourseContent content : course.getContents()) {
+                content.setCourse(savedCourse);
+
+            }
+            courseContentRepository.saveAll(course.getContents());
+        }
+
+        return savedCourse;
     }
 
     // Get all courses
@@ -29,12 +44,22 @@ public class CourseService {
         return courseRepository.findById(id);
     }
 
+
     // Update a course
     public Course updateCourse(UUID id, Course updatedCourse) {
         return courseRepository.findById(id).map(course -> {
             course.setTitle(updatedCourse.getTitle());
             course.setDescription(updatedCourse.getDescription());
-            course.setContent(updatedCourse.getContent());
+            // Remove old content and add new content
+            courseContentRepository.deleteAll(course.getContents());
+            List<CourseContent> updatedContents = updatedCourse.getContents();
+            if (updatedContents != null) {
+                for (CourseContent content : updatedContents) {
+                    content.setCourse(course);
+                    courseContentRepository.save(content);
+                }
+            }
+
             course.setLevel(updatedCourse.getLevel());
             return courseRepository.save(course);
         }).orElseThrow(() -> new RuntimeException("Course not found"));

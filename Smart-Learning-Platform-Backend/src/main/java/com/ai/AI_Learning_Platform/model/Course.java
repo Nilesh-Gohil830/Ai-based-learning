@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -21,9 +22,24 @@ public class Course {
     private UUID id;
     private String title;
     private String description;
-    private String content;
+
+//    @Lob
+//    private String content;
+    @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<CourseContent> contents;
+
     private String level;
 
     @JsonProperty("createdByAI")  // Ensures Jackson recognizes the field correctly
     private Boolean createdByAI;
+
+    // ✅ Ensure contents are correctly linked to the course before saving
+    public void setContents(List<CourseContent> contents) {
+        this.contents = contents;
+        if (contents != null) {
+            for (CourseContent content : contents) {
+                content.setCourse(this);  // ✅ Ensures correct linkage
+            }
+        }
+    }
 }
