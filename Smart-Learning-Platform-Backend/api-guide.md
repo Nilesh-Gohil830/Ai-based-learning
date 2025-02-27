@@ -104,12 +104,17 @@
 ```json
 [
   {
-    "id": "a1b2c3d4-5678-90ab-cdef-1234567890ab",
-    "quizId": "f8e24fed-1712-4238-bdd5-22941316d100",
+    "id": "3f3c84ef-fcd9-4815-ab2d-a4deb481b6aa",
+    "quiz": {
+      "id": "f8e24fed-1712-4238-bdd5-22941316d100",
+      "title": "AI Basics Quiz",
+      "courseId": "4cefe053-5c8b-4456-b069-e33ab51609b2",
+      "difficulty": "Easy"
+    },
     "questionText": "What is AI?",
     "option1": "Artificial Intelligence",
     "option2": "Automated Input",
-    "option3": "Advanced Information",
+    "option3": "Analytical Interpretation",
     "option4": "None of the above",
     "correctAnswer": "Artificial Intelligence"
   }
