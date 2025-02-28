@@ -33,8 +33,4 @@ public class AIController {
     public String generateContent(@RequestBody PromptRequest request) {
         return geminiService.generateContent(request.getPrompt());
     }
-    @PostMapping("/generate")
-    public String generateContent() {
-        return geminiService.generateContent();
-    }
 }
