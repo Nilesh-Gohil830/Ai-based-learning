@@ -134,10 +134,10 @@ public ResponseEntity<?> generateAndSaveCourse(@PathVariable Long userId) {
     private QuizQuestionService quizQuestionService;
 
     // 🔍 Generate a dynamic quiz question based on the course name and difficulty
-    @GetMapping("/question/{courseTitle}/{difficulty}")
-    public QuizQuestion generateQuestion(@PathVariable String courseTitle, @PathVariable String difficulty) {
-        return quizQuestionService.generateAndSaveQuestion(courseTitle, difficulty);
-    }
+//    @GetMapping("/question/{courseTitle}/{difficulty}")
+//    public QuizQuestion generateQuestion(@PathVariable String courseTitle, @PathVariable String difficulty) {
+//        return quizQuestionService.generateAndSaveQuestion(courseTitle, difficulty);
+//    }
 
     // 📚 Get a list of quiz questions by course title and difficulty
     @GetMapping("/questions/{courseTitle}/{difficulty}")
@@ -167,6 +167,20 @@ public ResponseEntity<?> generateAndSaveCourse(@PathVariable Long userId) {
                 "    explanation:blah blah blah"+
                 "    difficulty:easy (easy or hard)"+
                 "  }"
+        );
+    }
+
+    @GetMapping("/question/{course}/{difficulty}")
+    public String generateQuestion(@PathVariable String course,@PathVariable String difficulty) {
+        return geminiService.generateContent("Generate a multiple-choice question in JSON format. for this course "+course + " give me unique question everytime" +
+                "and format should be like this " +
+                "{ question: What is the capital of France?" +
+                "    options: [Paris, London, Berlin, Madrid]" +
+                "    answer: Paris" +
+                "    explanation:blah blah blah"+
+                "    difficulty:easy (easy or hard)"+
+                "  }"+
+                "Set difficulty as " + difficulty
         );
     }
 
