@@ -15,6 +15,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/questions")
+@CrossOrigin(value = "*")
 public class QuestionController {
     @Autowired
     private QuestionService questionService;

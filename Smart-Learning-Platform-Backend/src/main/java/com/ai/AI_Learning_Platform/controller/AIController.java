@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/gemini")
+@CrossOrigin(value = "*")
 public class AIController {
 
     private final GeminiService geminiService;
@@ -16,7 +17,7 @@ public class AIController {
 
     @GetMapping("/course")
     public String generateCourse() {
-        return geminiService.generateContent("Generate a JSON course structure with the following fields: title (string), description (string), contents (array of objects with id, sectionTitle, body), level (string), createdByAI (boolean). Provide only the JSON output with big content body.");
+        return geminiService.generateContent("Generate a JSON course structure with a title, description, sections, and levels. Follow this format(give all these params and big content: { \\\\\\\"title\\\\\\\": \\\\\\\"Course Title\\\\\\\", \\\\\\\"description\\\\\\\": \\\\\\\"Brief overview\\\\\\\", \\\\\\\"contents\\\\\\\": [{\\\\\\\"id\\\\\\\": 1, \\\\\\\"sectionTitle\\\\\\\": \\\\\\\"Intro\\\\\\\", \\\\\\\"body\\\\\\\": \\\\\\\"Content here...\\\\\\\"}], \\\\\\\"level\\\\\\\": \\\\\\\"Beginner\\\\\\\", \\\\\\\"createdByAI\\\\\\\": true } ");
     }
 
     @GetMapping("/quiz")

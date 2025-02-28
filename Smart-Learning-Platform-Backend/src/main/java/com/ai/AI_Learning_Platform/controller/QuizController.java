@@ -10,6 +10,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/quizzes")
+@CrossOrigin(value = "*")
 public class QuizController {
     @Autowired
     private QuizService quizService;

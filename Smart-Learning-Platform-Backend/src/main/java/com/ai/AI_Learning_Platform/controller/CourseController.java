@@ -12,6 +12,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/courses")
+@CrossOrigin(value = "*")
 @RequiredArgsConstructor
 public class CourseController {
     private final CourseService courseService;
