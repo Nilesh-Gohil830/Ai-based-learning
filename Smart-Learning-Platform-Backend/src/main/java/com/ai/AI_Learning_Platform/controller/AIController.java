@@ -157,7 +157,14 @@ public ResponseEntity<?> generateAndSaveCourse(@PathVariable Long userId) {
 
     @GetMapping("/question/{course}")
     public String generateQuestion(@PathVariable String course) {
-        return geminiService.generateContent("Generate a multiple-choice question in JSON format. for this course "+course);
+        return geminiService.generateContent("Generate a multiple-choice question in JSON format. for this course "+course + " give me unique question everytime" +
+                "and format should be like this " +
+                "{ question: What is the capital of France?" +
+                "    options: [Paris, London, Berlin, Madrid]" +
+                "    answer: Paris" +
+                "    explanation:blah blah blah"+
+                "  }"
+        );
     }
 
     @PostMapping("/generate")
