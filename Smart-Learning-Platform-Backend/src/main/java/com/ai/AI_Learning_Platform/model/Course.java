@@ -28,6 +28,11 @@ public class Course {
     @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<CourseContent> contents;
 
+    // ✅ Relationship with User (Foreign Key)
+    @ManyToOne
+    @JoinColumn(name = "user_id", nullable = false)  // Creates a foreign key column
+    private User user;
+
     private String level;
 
     @JsonProperty("createdByAI")  // Ensures Jackson recognizes the field correctly

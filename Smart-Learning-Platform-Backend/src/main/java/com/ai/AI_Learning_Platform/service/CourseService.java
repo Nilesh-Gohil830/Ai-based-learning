@@ -2,9 +2,12 @@ package com.ai.AI_Learning_Platform.service;
 
 import com.ai.AI_Learning_Platform.model.Course;
 import com.ai.AI_Learning_Platform.model.CourseContent;
+import com.ai.AI_Learning_Platform.model.User;
 import com.ai.AI_Learning_Platform.repository.CourseContentRepository;
 import com.ai.AI_Learning_Platform.repository.CourseRepository;
+import com.ai.AI_Learning_Platform.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+//import org.springframework.ai.chat.client.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -16,9 +19,15 @@ import java.util.UUID;
 public class CourseService {
     private final CourseRepository courseRepository;
     private final CourseContentRepository courseContentRepository;
+    private final UserRepository userRepository;
 
     // Create a new course
-    public Course createCourse(Course course) {
+    public Course createCourse(Course course,Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        System.out.println("Received Course: " + course);
+        course.setUser(user);
         // Save the course first
         Course savedCourse = courseRepository.save(course);
 
@@ -44,10 +53,19 @@ public class CourseService {
         return courseRepository.findById(id);
     }
 
+    public List<Course> getCoursesByUserId(Long userId) {
+        return courseRepository.findByUserId(userId);
+    }
 
     // Update a course
-    public Course updateCourse(UUID id, Course updatedCourse) {
+    public Course updateCourse(UUID id, Long userId,Course updatedCourse) {
         return courseRepository.findById(id).map(course -> {
+            if (userId != null) {
+                User user = userRepository.findById(userId)
+                        .orElseThrow(() -> new RuntimeException("User not found"));
+                course.setUser(user);
+            }
+
             course.setTitle(updatedCourse.getTitle());
             course.setDescription(updatedCourse.getDescription());
             // Remove old content and add new content

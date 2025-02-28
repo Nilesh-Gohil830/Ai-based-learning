@@ -13,6 +13,7 @@ public class GeminiService {
     private final String API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent";
     private final String API_KEY = "AIzaSyCiTZdFIrCqOqxbc-BHXoyBL5T-JAE9VBw"; // Replace with your key
 
+
 //    private final String COURSE_PROMPT = "Generate a JSON course structure with the following fields: title (string), description (string), contents (array of objects with id, sectionTitle, body), level (string), createdByAI (boolean). Provide only the JSON output with big content body.";
 //    public String generateCourse() {
 //        return generateContent(COURSE_PROMPT);
@@ -36,7 +37,7 @@ public class GeminiService {
             return response.getBody();
         } catch (Exception e) {
             logger.error("Error calling Gemini API: ", e);
-            return "{ \"error\": \"Failed to get response from Gemini API\" }" + e;
+            return "{ \"error\": \"Failed to get response from Gemini API\" }\n" + e;
         }
     }
 }
