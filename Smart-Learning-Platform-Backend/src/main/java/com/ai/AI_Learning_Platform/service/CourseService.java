@@ -6,6 +6,7 @@ import com.ai.AI_Learning_Platform.model.User;
 import com.ai.AI_Learning_Platform.repository.CourseContentRepository;
 import com.ai.AI_Learning_Platform.repository.CourseRepository;
 import com.ai.AI_Learning_Platform.repository.UserRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 //import org.springframework.ai.chat.client.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -22,6 +23,7 @@ public class CourseService {
     private final UserRepository userRepository;
 
     // Create a new course
+    @Transactional
     public Course createCourse(Course course,Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found"));

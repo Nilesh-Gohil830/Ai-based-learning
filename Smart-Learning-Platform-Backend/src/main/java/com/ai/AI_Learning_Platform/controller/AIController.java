@@ -1,14 +1,24 @@
 package com.ai.AI_Learning_Platform.controller;
 
-import com.ai.AI_Learning_Platform.model.PromptRequest;
-import com.ai.AI_Learning_Platform.model.User;
+import com.ai.AI_Learning_Platform.model.*;
+import com.ai.AI_Learning_Platform.repository.CourseRepository;
 import com.ai.AI_Learning_Platform.repository.UserRepository;
 import com.ai.AI_Learning_Platform.service.GeminiService;
+import com.ai.AI_Learning_Platform.service.QuizQuestionService;
+import com.ai.AI_Learning_Platform.service.QuizService;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.ai.model.Content;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -20,16 +30,76 @@ public class AIController {
     private final GeminiService geminiService;
     @Autowired
     private final UserRepository userRepository;
-
-    public AIController(GeminiService geminiService, UserRepository userRepository) {
+    @Autowired
+    private final CourseRepository courseRepository;
+    public AIController(GeminiService geminiService, UserRepository userRepository, CourseRepository courseRepository) {
         this.geminiService = geminiService;
         this.userRepository = userRepository;
+        this.courseRepository = courseRepository;
     }
 
 //    @GetMapping("/course")
 //    public String generateCourse() {
 //        return geminiService.generateContent("Generate a JSON course structure with a title, description, sections, and levels. Follow this format(give all these params and big content: { \\\\\\\"title\\\\\\\": \\\\\\\"Course Title\\\\\\\", \\\\\\\"description\\\\\\\": \\\\\\\"Brief overview\\\\\\\", \\\\\\\"contents\\\\\\\": [{\\\\\\\"id\\\\\\\": 1, \\\\\\\"sectionTitle\\\\\\\": \\\\\\\"Intro\\\\\\\", \\\\\\\"body\\\\\\\": \\\\\\\"Content here...\\\\\\\"}], \\\\\\\"level\\\\\\\": \\\\\\\"Beginner\\\\\\\", \\\\\\\"createdByAI\\\\\\\": true } ");
 //    }
+@PostMapping("/course/user/{userId}")
+public ResponseEntity<?> generateAndSaveCourse(@PathVariable Long userId) {
+    try {
+        // 🔍 Fetch the user from the database
+        User user = userRepository.findById(userId).orElse(null);
+        if (user == null || user.getMainInterest() == null) {
+            return ResponseEntity.badRequest().body(Map.of("error", "User not found or interest missing"));
+        }
+
+        // 💡 Generate course JSON from AI based on user's main interest
+        String prompt = "Generate a detailed JSON course structure based on the user's interest: " + user.getMainInterest() +
+                ". Format: { \"title\": \"Course Title\", \"description\": \"Brief overview\", " +
+                "\"contents\": [{ \"sectionTitle\": \"Intro\", \"body\": \"Content here...\" }], " +
+                "\"level\": \"Beginner\", \"createdByAI\": true }.";
+
+        String aiResponse = geminiService.generateContent(prompt);
+        System.out.println("AI Response: " + aiResponse); // Debugging log
+
+        // 🛠 Parse the AI-generated JSON to Course object
+        ObjectMapper objectMapper = new ObjectMapper();
+        objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false); // Ignore unknown fields
+        JsonNode jsonNode = objectMapper.readTree(aiResponse);
+
+        // 📝 Create a new Course object
+        Course course = new Course();
+        course.setTitle(jsonNode.get("title").asText());
+        course.setDescription(jsonNode.get("description").asText());
+        course.setLevel(jsonNode.get("level").asText());
+        course.setCreatedByAI(jsonNode.get("createdByAI").asBoolean());
+        course.setUser(user); // Set the associated user
+
+        // 📚 Parse CourseContents from AI response
+        List<CourseContent> contents = new ArrayList<>();
+        JsonNode contentsNode = jsonNode.get("contents");
+        if (contentsNode != null && contentsNode.isArray()) {
+            for (JsonNode contentNode : contentsNode) {
+                CourseContent content = new CourseContent();
+                content.setSectionTitle(contentNode.get("sectionTitle").asText());
+                content.setBody(contentNode.get("body").asText());
+                content.setCourse(course); // Establish relationship with course
+                contents.add(content);
+            }
+        }
+        course.setContents(contents); // Set parsed contents to the course
+
+        // 💾 Save course and associated contents to the database
+        Course savedCourse = courseRepository.save(course);
+        return ResponseEntity.ok(savedCourse);
+
+    } catch (Exception e) {
+        e.printStackTrace(); // Debugging log
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(Map.of("error", "An unexpected error occurred", "details", e.getMessage()));
+    }
+}
+
+
+
 
     @GetMapping("/course/user/{userId}")
     public String generateCourse(@PathVariable Long userId) {
@@ -60,6 +130,21 @@ public class AIController {
         }
     }
 
+    @Autowired
+    private QuizQuestionService quizQuestionService;
+
+    // 🔍 Generate a dynamic quiz question based on the course name and difficulty
+    @GetMapping("/question/{courseTitle}/{difficulty}")
+    public QuizQuestion generateQuestion(@PathVariable String courseTitle, @PathVariable String difficulty) {
+        return quizQuestionService.generateAndSaveQuestion(courseTitle, difficulty);
+    }
+
+    // 📚 Get a list of quiz questions by course title and difficulty
+    @GetMapping("/questions/{courseTitle}/{difficulty}")
+    public List<QuizQuestion> getQuestionsByCourse(@PathVariable String courseTitle, @PathVariable String difficulty) {
+        return quizQuestionService.getQuizQuestionsByCourseAndDifficulty(courseTitle, difficulty);
+    }
+
     @GetMapping("/quiz")
     public String generateQuiz() {
         return geminiService.generateContent("Generate a quiz in JSON format.");
@@ -67,7 +152,7 @@ public class AIController {
 
     @GetMapping("/question")
     public String generateQuestion() {
-        return geminiService.generateContent("Generate a multiple-choice question in JSON format.");
+        return geminiService.generateContent("Generate a multiple-choice question in JSON format. for this course ");
     }
 
     @PostMapping("/generate")

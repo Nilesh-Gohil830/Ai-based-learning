@@ -1,6 +1,8 @@
 package com.ai.AI_Learning_Platform.model;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.*;
@@ -16,6 +18,8 @@ import java.util.UUID;
 @AllArgsConstructor
 @Getter
 @Setter
+@ToString
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class Course {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -31,6 +35,7 @@ public class Course {
     // ✅ Relationship with User (Foreign Key)
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)  // Creates a foreign key column
+    @JsonIgnore
     private User user;
 
     private String level;
