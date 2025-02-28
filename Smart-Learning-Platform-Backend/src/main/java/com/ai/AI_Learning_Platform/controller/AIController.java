@@ -155,6 +155,11 @@ public ResponseEntity<?> generateAndSaveCourse(@PathVariable Long userId) {
         return geminiService.generateContent("Generate a multiple-choice question in JSON format. for this course ");
     }
 
+    @GetMapping("/question/{course}")
+    public String generateQuestion(@PathVariable String course) {
+        return geminiService.generateContent("Generate a multiple-choice question in JSON format. for this course "+course);
+    }
+
     @PostMapping("/generate")
     public String generateContent(@RequestBody PromptRequest request) {
         return geminiService.generateContent(request.getPrompt());
