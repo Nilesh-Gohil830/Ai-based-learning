@@ -184,6 +184,24 @@ public ResponseEntity<?> generateAndSaveCourse(@PathVariable Long userId) {
         );
     }
 
+    @GetMapping("/chatbot/{prompt}")
+    public  String generateChat(@PathVariable String prompt){
+
+        String context = "This is a chatbot for my AI based learning system now in JSON format {reply:} give reply to this prompt  ";
+
+        return  geminiService.generateContent(context+prompt.replaceAll(" ", "-"));
+    }
+
+    @GetMapping("/roadmap")
+    public String generateRoadmap(){
+        String format = "{roadmaps:[{title:Full Stack Developer,description:Learn frontend, backend, and database technologies.,steps:[{name:Step 1: Learn HTML & CSS,details:Understand HTML structure and CSS styling techniques.,topics:[HTML5,CSS3,Flexbox,Grid,Responsive Design],prerequisites:[],substeps:[Understand semantic HTML elements,Master CSS box model and positioning,Work with Flexbox and CSS Grid,Create responsive layouts using media queries]},{name:Step 2: JavaScript Basics,details:Learn JavaScript fundamentals for interactive web applications.,topics:[ES6+,DOM Manipulation,Event Handling],prerequisites:[HTML & CSS],substeps:[Learn ES6+ syntax (let, const, arrow functions),Understand DOM manipulation and events,Work with asynchronous JavaScript (Promises, async/await)]}]},{title:Machine Learning Engineer,description:Master machine learning concepts and AI development.,steps:[{name:Step 1: Learn Python,details:Understand Python syntax and libraries for data science.,topics:[Python Basics,Numpy,Pandas],prerequisites:[],substeps:[Learn Python syntax and data structures,Work with Numpy for numerical computations,Use Pandas for data manipulation]},{name:Step 2: Machine Learning Basics,details:Understand fundamental ML concepts and algorithms.,topics:[Supervised Learning,Unsupervised Learning,Neural Networks],prerequisites:[Python],substeps:[Learn Linear Regression and Decision Trees,Understand K-Means Clustering and PCA,Work with neural networks in TensorFlow/PyTorch]}]}]}";
+        String context = "For AI based learning system project generate a roadmap of different courses in this json format  " +
+                format +
+                " , reply strictly following this json format give only roadmap value ";
+
+        return geminiService.generateContent(context);
+    }
+
     @PostMapping("/generate")
     public String generateContent(@RequestBody PromptRequest request) {
         return geminiService.generateContent(request.getPrompt());
