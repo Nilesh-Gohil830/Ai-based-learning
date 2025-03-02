@@ -10,9 +10,10 @@ import org.springframework.web.client.RestTemplate;
 public class GeminiService {
     private static final Logger logger = LoggerFactory.getLogger(GeminiService.class);
 
-    private final String API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent";
-    private final String API_KEY = "AIzaSyCiTZdFIrCqOqxbc-BHXoyBL5T-JAE9VBw"; // Replace with your key
-
+    @Value("${gemini.api.url}")
+    private String API_URL;
+    @Value("${gemini.api.key}")
+    private String API_KEY;
 
 //    private final String COURSE_PROMPT = "Generate a JSON course structure with the following fields: title (string), description (string), contents (array of objects with id, sectionTitle, body), level (string), createdByAI (boolean). Provide only the JSON output with big content body.";
 //    public String generateCourse() {
