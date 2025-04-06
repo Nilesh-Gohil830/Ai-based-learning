@@ -38,7 +38,7 @@ public class security {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
                 .authorizeHttpRequests(auth -> auth
-                        .anyRequest().permitAll()
+                        .anyRequest().permitAll() //  Every request is allowed (even without login).
 //                        .anyRequest().authenticated()
                 )
                 .csrf(csrf -> csrf.disable())

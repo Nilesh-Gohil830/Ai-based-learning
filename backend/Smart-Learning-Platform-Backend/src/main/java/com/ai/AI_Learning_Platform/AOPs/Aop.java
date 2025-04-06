@@ -20,6 +20,7 @@ import java.util.Enumeration;
 @Component
 public class Aop {
 
+    //  role-based access control using session-based authentication.
     public User getUser(){
         ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
 

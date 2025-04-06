@@ -9,6 +9,7 @@ import org.springframework.web.client.RestTemplate;
 
 @Service
 public class GeminiService {
+    //  Used for logging errors/debugging.
     private static final Logger logger = LoggerFactory.getLogger(GeminiService.class);
     @Value("${gemini.model}")
     private String API_URL;
@@ -23,6 +24,7 @@ public class GeminiService {
 
 
     public String generateContent(String prompt) {
+        // Used to make HTTP requests to the Gemini API.
         RestTemplate restTemplate = new RestTemplate();
 
         HttpHeaders headers = new HttpHeaders();
@@ -35,6 +37,7 @@ public class GeminiService {
         ResponseEntity<String> response;
 
         try {
+            //Sends a POST request to API_URL using RestTemplate.exchange().
             response = restTemplate.exchange(API_URL + "?key=" + API_KEY, HttpMethod.POST, entity, String.class);
             return response.getBody();
         } catch (Exception e) {

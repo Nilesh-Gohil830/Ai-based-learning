@@ -105,6 +105,7 @@ public class UserService {
         userRepository.deleteById(id);
     }
 
+    // Used when reset password
     public UUID createToken(String email){
         User user1 = null;
         List<User> users = userRepository.findAll();

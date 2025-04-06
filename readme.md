@@ -68,7 +68,7 @@ The backend of the AI Learning Platform provides a variety of APIs to manage use
   - **Example:** Not Available
 
 ### Course APIs
-
+(This will save to DB, and shown to frontend)
 - **Create Course for User**
   - **URL:** `/api/courses/user/{userId}`
   - **Method:** `POST`
@@ -82,7 +82,7 @@ The backend of the AI Learning Platform provides a variety of APIs to manage use
         {
           "sectionTitle": "Intro",
           "body": "Content here..."
-        }
+        } 
       ]
     }
     ```
@@ -90,7 +90,7 @@ The backend of the AI Learning Platform provides a variety of APIs to manage use
 - **Get Course by ID**
   - **URL:** `/api/courses/{id}`
   - **Method:** `GET`
-  - **Example:** Not Available
+  - **Example Request:** Not Available
 
 - **Get Courses by User ID**
   - **URL:** `/api/courses/user/{userId}`
@@ -270,6 +270,7 @@ The backend of the AI Learning Platform provides a variety of APIs to manage use
 
 ### AI APIs
 
+// Only generate the course ( It won't get saved to DB , so won't be shown in frontend)
 - **Generate Course**
   - **URL:** `/api/gemini/course/user/{userId}`
   - **Method:** `POST`

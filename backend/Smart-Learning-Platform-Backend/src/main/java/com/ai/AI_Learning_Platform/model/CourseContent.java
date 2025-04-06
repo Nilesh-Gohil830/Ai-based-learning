@@ -13,7 +13,6 @@ import java.util.UUID;
 @AllArgsConstructor
 @Getter
 @Setter
-//@ToString(exclude = "course")
 public class CourseContent {
 
     @Id
